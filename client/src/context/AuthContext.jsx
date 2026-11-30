@@ -1,16 +1,28 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import api from "../api/axios";
 
 const AuthContext = createContext(null);
-export const useAuth = () => useContext(AuthContext);
 
-export function AuthProvider({ children }) {
+const useAuth = () => {
+  return useContext(AuthContext);
+};
+
+const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    if (!token) return setLoading(false);
+
+    if (!token) {
+      return setLoading(false);
+    }
+
     api
       .get("/auth/me")
       .then((res) => setUser(res.data.user))
@@ -24,13 +36,22 @@ export function AuthProvider({ children }) {
   };
 
   const login = async (cmsId, password) => {
-    const res = await api.post("/auth/login", { cmsId, password });
+    const res = await api.post("/auth/login", {
+      cmsId,
+      password,
+    });
+
     handleAuth(res.data);
   };
 
   const signup = async (form) => {
     const res = await api.post("/auth/signup", form);
+
     handleAuth(res.data);
+  };
+
+  const updateUser = (updated) => {
+    setUser(updated);
   };
 
   const logout = () => {
@@ -39,8 +60,22 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        signup,
+        updateUser,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
-}
+};
+
+export {
+  useAuth,
+  AuthProvider,
+};

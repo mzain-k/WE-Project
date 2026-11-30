@@ -2,7 +2,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { Link } from "react-router-dom";
+
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import MatchCard from "../components/MatchCard";
@@ -14,7 +14,7 @@ import {
 const dates = getNextDates(14);
 
 const Home = () => {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [date, setDate] = useState("");
   const [openOnly, setOpenOnly] = useState(false);
   const [matches, setMatches] = useState([]);
@@ -39,34 +39,11 @@ const Home = () => {
 
   return (
     <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-4xl tracking-wide text-green-700">
-            Futsal Hub
-          </h1>
-          <p className="text-sm text-slate-500">Hi, {user.name}</p>
-        </div>
-
-        <div className="flex gap-2">
-          <Link
-            to="/new-booking"
-            className="bg-green-600 hover:bg-green-700 text-white rounded-xl px-4 py-2 text-sm font-medium"
-          >
-            New booking
-          </Link>
-          <Link
-            to="/my-matches"
-            className="border border-slate-300 rounded-xl px-4 py-2 text-sm hover:bg-slate-100"
-          >
-            My matches
-          </Link>
-          <button
-            onClick={logout}
-            className="border border-slate-300 rounded-xl px-4 py-2 text-sm hover:bg-slate-100"
-          >
-            Log out
-          </button>
-        </div>
+      <div>
+        <h1 className="font-display text-4xl tracking-wide text-green-700">
+          Matches
+        </h1>
+        <p className="text-sm text-slate-500">Hi, {user.name}</p>
       </div>
 
       <div className="flex gap-2 overflow-x-auto pb-2">
