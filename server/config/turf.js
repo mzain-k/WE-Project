@@ -1,6 +1,6 @@
 const turfConfig = {
   openHour: 16,
-  closeHour: 22,
+  closeHour: 24,
   bookingWindowDays: 14,
   timeZone: "Asia/Karachi",
 };

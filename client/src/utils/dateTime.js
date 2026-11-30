@@ -31,8 +31,9 @@ const formatDateParts = (date) => {
 };
 
 const formatHour = (hour) => {
-  const suffix = hour >= 12 ? "PM" : "AM";
-  const display = hour % 12 === 0 ? 12 : hour % 12;
+  const normalized = hour % 24;
+  const suffix = normalized >= 12 ? "PM" : "AM";
+  const display = normalized % 12 === 0 ? 12 : normalized % 12;
 
   return `${display}:00 ${suffix}`;
 };
