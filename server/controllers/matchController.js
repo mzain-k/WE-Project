@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import Match from "../models/Match.js";
-import SlotBlock from "../models/SlotBlock.js";
+import SlotBlock from "../models/SlotBlock.js"; //Name error fixed
 
 import {
   MAIN_POSITIONS,
