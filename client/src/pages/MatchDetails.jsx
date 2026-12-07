@@ -17,6 +17,12 @@ import {
   formatHour,
 } from "../utils/dateTime";
 
+const RESULT_TEXT = {
+  A: "Team A won",
+  B: "Team B won",
+  draw: "The match ended in a draw",
+};
+
 const MatchDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -161,6 +167,12 @@ const MatchDetails = () => {
         {match.note && <p className="text-slate-700">{match.note}</p>}
       </div>
 
+      {match.result && (
+        <div className="bg-green-600 text-white rounded-2xl px-4 py-3 font-medium">
+          Final result: {RESULT_TEXT[match.result]}
+        </div>
+      )}
+
       <div className="flex justify-between text-sm font-medium px-1">
         <span className="text-green-800">Team A: {countMain("A")} of 6</span>
         <span className="text-blue-700">Team B: {countMain("B")} of 6</span>
@@ -265,6 +277,42 @@ const MatchDetails = () => {
           </button>
         </div>
       )}
+      {isOwner && match.status === "completed" && (
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+          <h2 className="font-medium">
+            {match.result ? "Change the result" : "Record the result"}
+          </h2>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              ["A", "Team A won"],
+              ["B", "Team B won"],
+              ["draw", "Draw"],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                disabled={busy}
+                onClick={() =>
+                  runAction(
+                    () =>
+                      api.patch(`/matches/${id}/result`, {
+                        result: value,
+                      }),
+                    "Result saved",
+                  )
+                }
+                className={`rounded-xl border py-3 text-sm disabled:opacity-60 ${
+                  match.result === value
+                    ? "bg-green-600 text-white border-green-600"
+                    : "bg-white border-slate-300 hover:bg-slate-100"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };
