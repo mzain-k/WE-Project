@@ -12,6 +12,7 @@ import {
   isDateInWindow,
   getSlotHours,
   isSlotPast,
+  addDays,
 } from "../utils/dateTime.js";
 
 const validateFullTeam = (players) => {
@@ -241,7 +242,7 @@ const getMatches = async (req, res) => {
     const filter = {
       isActive: true,
       date: {
-        $gte: getToday(),
+        $gte: addDays(getToday(), -7),
       },
     };
 
@@ -262,22 +263,32 @@ const getMatches = async (req, res) => {
       })
       .populate("createdBy", "name");
 
-    let list = matches
-      .map((match) => {
-        return {
-          _id: match._id,
-          date: match.date,
-          slotStart: match.slotStart,
-          note: match.note,
-          status: getEffectiveStatus(match),
-          createdBy: match.createdBy?.name || "Unknown",
-          teamAClosed: match.teamAClosed,
-          teamBClosed: match.teamBClosed,
-          teamACount: countMain(match.players, "A"),
-          teamBCount: countMain(match.players, "B"),
-        };
+    const mapped = matches.map((match) => {
+      return {
+        _id: match._id,
+        date: match.date,
+        slotStart: match.slotStart,
+        note: match.note,
+        status: getEffectiveStatus(match),
+        result: match.result,
+        createdBy: match.createdBy?.name || "Unknown",
+        teamAClosed: match.teamAClosed,
+        teamBClosed: match.teamBClosed,
+        teamACount: countMain(match.players, "A"),
+        teamBCount: countMain(match.players, "B"),
+      };
+    });
+
+    const upcoming = mapped.filter((match) => {
+      return match.status !== "completed";
+    });
+    const finished = mapped
+      .filter((match) => {
+        return match.status === "completed" && match.result;
       })
-      .filter((match) => match.status !== "completed");
+      .reverse();
+
+    let list = [...upcoming, ...finished];
 
     if (open === "true") {
       list = list.filter((match) => match.status === "open");
@@ -478,6 +489,7 @@ const getMyMatches = async (req, res) => {
         date: match.date,
         slotStart: match.slotStart,
         note: match.note,
+        result: match.result,
         status: getEffectiveStatus(match),
         createdBy: match.createdBy?.name || "Unknown",
         role:
@@ -639,6 +651,49 @@ const cancelMatch = async (req, res) => {
   }
 };
 
+const setResult = async (req, res) => {
+  try {
+    const { result } = req.body;
+    const match = await findActiveMatch(req.params.id);
+
+    if (!match) {
+      return res.status(404).json({
+        message: "Match not found",
+      });
+    }
+
+    if (!canManage(match, req.user)) {
+      return res.status(403).json({
+        message: "Only the poster can record the result",
+      });
+    }
+
+    if (!["A", "B", "draw"].includes(result)) {
+      return res.status(400).json({
+        message: "Invalid result",
+      });
+    }
+
+    if (!isSlotPast(match.date, match.slotStart + 1)) {
+      return res.status(400).json({
+        message: "You can record the result after the match ends",
+      });
+    }
+
+    match.result = result;
+    await match.save();
+
+    res.json({
+      match,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+};
+
 export {
   getSlots,
   createMatch,
@@ -649,4 +704,5 @@ export {
   leaveMatch,
   updateMatch,
   cancelMatch,
+  setResult,
 };

@@ -76,6 +76,10 @@ const matchSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    result: {
+      type: String,
+      enum: ["A", "B", "draw"],
+    },
     players: [playerSchema],
   },
   {

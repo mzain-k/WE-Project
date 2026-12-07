@@ -69,4 +69,5 @@ export {
   isDateInWindow,
   getSlotHours,
   isSlotPast,
+  addDays,
 };
