@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { isValidCmsId } from "../utils/validators";
 
 const programs = ["BSCS", "BSAI", "BECE", "Other"];
 const batches = ["2023", "2024", "2025", "2026"];
@@ -25,9 +26,19 @@ export default function Signup() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (!isValidCmsId(form.cmsId.trim())) {
+      return setError("CMS ID must be exactly 6 digits");
+    }
+
     setBusy(true);
+
     try {
-      await signup({ ...form, name: form.name.trim(), cmsId: form.cmsId.trim() });
+      await signup({
+        ...form,
+        name: form.name.trim(),
+        cmsId: form.cmsId.trim(),
+      });
       navigate("/");
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong");
@@ -44,7 +55,19 @@ export default function Signup() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <input className={input} placeholder="Full name" value={form.name} onChange={set("name")} />
-          <input className={input} placeholder="CMS ID" value={form.cmsId} onChange={set("cmsId")} />
+          <input
+            className={input}
+            placeholder="CMS ID (6 digits)"
+            inputMode="numeric"
+            maxLength={6}
+            value={form.cmsId}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                cmsId: e.target.value.replace(/\D/g, ""),
+              })
+            }
+          />
           <div className="grid grid-cols-2 gap-3">
             <select className={input} value={form.batch} onChange={set("batch")}>
               <option value="">Batch</option>

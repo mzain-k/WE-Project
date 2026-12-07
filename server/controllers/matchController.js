@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Match from "../models/Match.js";
 import SlotBlock from "../models/SlotBlock.js"; //Name error fixed
+import { isValidCmsId } from "../utils/validators.js";
 
 import {
   MAIN_POSITIONS,
@@ -38,6 +39,10 @@ const validateFullTeam = (players) => {
 
     if (!name || !cmsId) {
       return `Name and CMS ID are required for ${player.position}`;
+    }
+
+    if (!isValidCmsId(cmsId)) {
+      return `CMS ID for ${player.position} must be exactly 6 digits`;
     }
 
     if (seenCmsIds.has(cmsId)) {

@@ -13,6 +13,7 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       trim: true,
+      match: [/^\d{6}$/, "CMS ID must be exactly 6 digits"],
     },
     batch: {
       type: String,

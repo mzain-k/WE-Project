@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { isValidCmsId } from "../utils/validators.js";
 
 const signToken = (id) => {
   return jwt.sign(
@@ -37,6 +38,12 @@ const signup = async (req, res) => {
     if (!name || !cmsId || !batch || !program || !password) {
       return res.status(400).json({
         message: "All fields are required",
+      });
+    }
+
+    if (!isValidCmsId(cmsId)) {
+      return res.status(400).json({
+        message: "CMS ID must be exactly 6 digits",
       });
     }
 

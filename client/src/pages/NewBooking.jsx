@@ -10,6 +10,7 @@ import {
   formatDateParts,
   formatHour,
 } from "../utils/dateTime";
+import { isValidCmsId } from "../utils/validators";
 
 const dates = getNextDates(14);
 
@@ -94,6 +95,13 @@ const NewBooking = () => {
             cmsId: player.cmsId.trim(),
           };
         });
+      const invalid = payload.players.find((player) => {
+        return !isValidCmsId(player.cmsId);
+      });
+
+      if (invalid) {
+        return setError(`CMS ID for ${invalid.position} must be exactly 6 digits`);
+      }
     }
 
     setBusy(true);
@@ -231,8 +239,12 @@ const NewBooking = () => {
                 <input
                   className={inputClass}
                   placeholder="CMS ID"
+                  inputMode="numeric"
+                  maxLength={6}
                   value={team[pos].cmsId}
-                  onChange={(e) => updateTeam(pos, "cmsId", e.target.value)}
+                  onChange={(e) =>
+                    updateTeam(pos, "cmsId", e.target.value.replace(/\D/g, ""))
+                  }
                 />
               </div>
             ))}
